@@ -1,3 +1,596 @@
-git add .
-git commit -m "add main.js and preload.js for tray, tracker, stats, and updater"
-git push
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER // CHRONO</title>
+  <style>
+    :root {
+      --bg-dark: #060a09;
+      --bg-panel: #0c1412;
+      --bg-card: #101b18;
+      --am-green: #00594f;
+      --am-green-glow: rgba(0, 245, 160, 0.14);
+      --amr-lime: #cedc00;
+      --mint-accent: #00f5a0;
+      --text-main: #eef5f2;
+      --text-muted: #8fa69e;
+      --border-line: rgba(206, 220, 0, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(0, 89, 79, 0.35), var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(90deg, var(--am-green), #091815);
+      border: 1px solid var(--border-line);
+      border-left: 5px solid var(--amr-lime);
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--amr-lime);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: rgba(6, 10, 9, 0.65);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: var(--amr-lime);
+      color: #060a09;
+      border-color: var(--amr-lime);
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .live-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .live-status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(0, 245, 160, 0.15);
+      color: var(--mint-accent);
+      margin-bottom: 6px;
+    }
+
+    .live-timer {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--amr-lime);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .range-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .range-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-line);
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .range-btn.active {
+      background: var(--am-green);
+      color: var(--amr-lime);
+      border-color: var(--amr-lime);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--mint-accent);
+      margin-top: 4px;
+    }
+
+    .chart-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-line);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 90px;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint-accent), var(--amr-lime));
+      width: 0%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    th {
+      color: var(--amr-lime);
+      font-size: 12px;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="number"] {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-line);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .btn-primary {
+      background: var(--amr-lime);
+      color: #060a09;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn-danger {
+      background: rgba(255, 80, 80, 0.16);
+      color: #ff8a8a;
+      border: 1px solid rgba(255, 80, 80, 0.35);
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .game-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-line);
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin: 0 8px 8px 0;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div>
+        <div class="brand-title">AETHER // CHRONO</div>
+        <div class="brand-sub">ASTON MARTIN F1 TELEMETRY TRACKER • กด X เพื่อซ่อนลงถาดระบบ</div>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-page="dashboard">สถิติ & สด</button>
+      <button class="tab-btn" data-page="history">ประวัติการเล่น</button>
+      <button class="tab-btn" data-page="targets">เกม & เบราว์เซอร์</button>
+      <button class="tab-btn" data-page="settings">ตั้งค่า & อัปเดต</button>
+    </div>
+  </div>
+
+  <!-- หน้าสถิติหลัก -->
+  <section id="page-dashboard" class="page active">
+    <div class="live-banner">
+      <div>
+        <span id="live-pill" class="live-status-pill">STANDBY</span>
+        <div id="live-app" style="font-size: 18px; font-weight: 700;">Standby / No Target Detected</div>
+        <div id="live-detail" style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">รอตรวจจับโปรเซสเกมหรือหน้าต่าง Chrome / Opera</div>
+      </div>
+      <div id="live-timer" class="live-timer">00:00:00</div>
+    </div>
+
+    <div class="range-bar">
+      <button class="range-btn active" data-range="day">รายวัน</button>
+      <button class="range-btn" data-range="week">รายสัปดาห์</button>
+      <button class="range-btn" data-range="month">รายเดือน</button>
+      <button class="range-btn" data-range="all">รวมทั้งหมด</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="card-label">เวลารวมช่วงที่เลือก</div>
+        <div id="kpi-total" class="card-value">0h 0m</div>
+        <div id="kpi-avg" class="card-sub">เฉลี่ยต่อวัน: 0m</div>
+      </div>
+      <div class="card">
+        <div class="card-label">เล่นเกมรวม</div>
+        <div id="kpi-game" class="card-value">0h 0m</div>
+        <div class="card-sub">ตามรายชื่อ .exe ที่ตั้งไว้</div>
+      </div>
+      <div class="card">
+        <div class="card-label">เบราว์เซอร์ (Chrome / Opera)</div>
+        <div id="kpi-browser" class="card-value">0h 0m</div>
+        <div class="card-sub">จับชื่อหน้าต่าง/แท็บที่โฟกัส</div>
+      </div>
+      <div class="card">
+        <div class="card-label">จำนวน Session</div>
+        <div id="kpi-sessions" class="card-value">0</div>
+        <div class="card-sub">บันทึกลงไฟล์ในเครื่องอัตโนมัติ</div>
+      </div>
+    </div>
+
+    <div class="chart-box">
+      <div style="font-weight: 700; font-size: 14px;">สัดส่วนเวลาตามรายการ (Top Activities)</div>
+      <div id="bar-list" class="bar-list"></div>
+    </div>
+  </section>
+
+  <!-- หน้าประวัติการเล่น -->
+  <section id="page-history" class="page">
+    <div class="card">
+      <div style="font-weight: 700; margin-bottom: 12px;">ประวัติการเล่นและใช้งานล่าสุด</div>
+      <table>
+        <thead>
+          <tr>
+            <th>หมวด</th>
+            <th>โปรแกรม / เกม</th>
+            <th>รายละเอียด / ชื่อแท็บ</th>
+            <th>เวลาที่บันทึก</th>
+            <th>ระยะเวลา</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- หน้าจัดการเกมและเบราว์เซอร์ -->
+  <section id="page-targets" class="page">
+    <div class="card" style="margin-bottom: 16px;">
+      <div style="font-weight: 700; margin-bottom: 10px;">เพิ่มโปรเซสเกมที่ต้องการจับเวลา (.exe)</div>
+      <div class="row-flex">
+        <input id="game-input" type="text" placeholder="เช่น League of Legends.exe หรือ Terraria.exe" style="flex: 1;" />
+        <button id="add-game-btn" class="btn-primary">เพิ่มเกม</button>
+      </div>
+      <div id="game-chips"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight: 700; margin-bottom: 10px;">เบราว์เซอร์ที่เปิดจับชื่อหน้าต่าง/แท็บ</div>
+      <label style="display: inline-flex; align-items: center; gap: 6px; margin-right: 18px;">
+        <input id="browser-chrome" type="checkbox" checked /> Google Chrome
+      </label>
+      <label style="display: inline-flex; align-items: center; gap: 6px;">
+        <input id="browser-opera" type="checkbox" checked /> Opera / Opera GX
+      </label>
+      <div style="margin-top: 12px;">
+        <button id="save-browsers-btn" class="btn-primary">บันทึกการจับเบราว์เซอร์</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- หน้าตั้งค่าและอัปเดต -->
+  <section id="page-settings" class="page">
+    <div class="card">
+      <div style="font-weight: 700; margin-bottom: 12px;">ตั้งค่าระบบและการอัปเดต</div>
+      <div class="row-flex">
+        <label for="poll-input">ความถี่ในการสแกน (วินาที):</label>
+        <input id="poll-input" type="number" min="2" max="60" value="3" style="width: 90px;" />
+      </div>
+      <div class="row-flex">
+        <label style="display: inline-flex; align-items: center; gap: 8px;">
+          <input id="autostart-input" type="checkbox" /> เปิดโปรแกรมอัตโนมัติเมื่อเข้าสู่ระบบ Windows
+        </label>
+      </div>
+      <div class="row-flex" style="margin-top: 16px;">
+        <button id="save-settings-btn" class="btn-primary">บันทึกการตั้งค่า</button>
+        <button id="check-update-btn" class="tab-btn">ตรวจสอบอัปเดตเวอร์ชันใหม่</button>
+      </div>
+      <div id="update-msg" style="font-size: 13px; color: var(--mint-accent); margin-top: 8px;"></div>
+    </div>
+  </section>
+
+  <script>
+    let state = {
+      liveActivity: null,
+      sessions: [],
+      games: [],
+      settings: { pollIntervalSec: 3, browsers: ["chrome", "opera"], startWithWindows: false }
+    };
+    let currentRange = "day";
+
+    function formatHMS(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+    }
+
+    function formatHM(totalSec) {
+      const m = Math.floor((totalSec || 0) / 60);
+      const h = Math.floor(m / 60);
+      return `${h}h ${m % 60}m`;
+    }
+
+    function filterSessionsByRange(sessions, range) {
+      const now = Date.now();
+      const dayMs = 24 * 60 * 60 * 1000;
+      if (range === "all") return sessions;
+      if (range === "day") {
+        const startOfDay = new Date();
+        startOfDay.setHours(0, 0, 0, 0);
+        return sessions.filter((item) => item.startTime >= startOfDay.getTime());
+      }
+      if (range === "week") return sessions.filter((item) => now - item.startTime <= 7 * dayMs);
+      if (range === "month") return sessions.filter((item) => now - item.startTime <= 30 * dayMs);
+      return sessions;
+    }
+
+    function renderAll() {
+      const live = state.liveActivity;
+      if (live) {
+        document.getElementById("live-pill").textContent = live.status === "TRACKING" ? `TRACKING • ${live.category}` : "STANDBY";
+        document.getElementById("live-app").textContent = live.appName;
+        document.getElementById("live-detail").textContent = live.detail;
+        document.getElementById("live-timer").textContent = formatHMS(live.currentSessionSec);
+      }
+
+      const filtered = filterSessionsByRange(state.sessions || [], currentRange);
+      let totalSec = 0, gameSec = 0, browserSec = 0;
+      const byName = new Map();
+
+      for (const s of filtered) {
+        const d = s.durationSec || 0;
+        totalSec += d;
+        if (s.category === "GAME") gameSec += d;
+        if (s.category === "BROWSER") browserSec += d;
+        byName.set(s.appName, (byName.get(s.appName) || 0) + d);
+      }
+
+      const daysDivisor = currentRange === "day" ? 1 : currentRange === "week" ? 7 : currentRange === "month" ? 30 : Math.max(1, new Set((state.sessions || []).map(x => new Date(x.startTime).toDateString())).size);
+      const avgPerDaySec = totalSec / daysDivisor;
+
+      document.getElementById("kpi-total").textContent = formatHM(totalSec);
+      document.getElementById("kpi-avg").textContent = `เฉลี่ยต่อวัน: ${formatHM(avgPerDaySec)}`;
+      document.getElementById("kpi-game").textContent = formatHM(gameSec);
+      document.getElementById("kpi-browser").textContent = formatHM(browserSec);
+      document.getElementById("kpi-sessions").textContent = String(filtered.length);
+
+      const barList = document.getElementById("bar-list");
+      const sorted = [...byName.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const maxVal = sorted[0]?.[1] || 1;
+      barList.innerHTML = sorted.length
+        ? sorted.map(([name, sec]) => `
+            <div class="bar-row">
+              <div>${name}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, (sec / maxVal) * 100)}%"></div></div>
+              <div style="text-align:right; color:var(--amr-lime);">${formatHM(sec)}</div>
+            </div>
+          `).join("")
+        : `<div style="color:var(--text-muted); font-size:12px;">ยังไม่มีข้อมูล Session ในช่วงเวลานี้</div>`;
+
+      const tbody = document.getElementById("history-tbody");
+      tbody.innerHTML = (state.sessions || []).slice(0, 50).map((s) => `
+        <tr>
+          <td>${s.category}</td>
+          <td>${s.appName}</td>
+          <td>${s.detail || "-"}</td>
+          <td>${new Date(s.startTime).toLocaleString("th-TH")}</td>
+          <td>${formatHMS(s.durationSec)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--text-muted);">ยังไม่มีประวัติการบันทึก</td></tr>`;
+
+      const chips = document.getElementById("game-chips");
+      chips.innerHTML = (state.games || []).map((g) => `
+        <span class="game-chip">
+          <span>${g}</span>
+          <button class="btn-danger" onclick="removeGame('${g.replace(/'/g, "\\'")}')">ลบ</button>
+        </span>
+      `).join("");
+
+      const browsers = state.settings?.browsers || ["chrome", "opera"];
+      document.getElementById("browser-chrome").checked = browsers.includes("chrome");
+      document.getElementById("browser-opera").checked = browsers.includes("opera");
+      document.getElementById("poll-input").value = state.settings?.pollIntervalSec || 3;
+      document.getElementById("autostart-input").checked = Boolean(state.settings?.startWithWindows);
+    }
+
+    async function removeGame(exeName) {
+      if (!window.aetherAPI) return;
+      state.games = await window.aetherAPI.removeGameProcess(exeName);
+      renderAll();
+    }
+
+    document.querySelectorAll(".tab-btn[data-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-page]").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`page-${btn.dataset.page}`).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".range-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".range-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentRange = btn.dataset.range;
+        renderAll();
+      });
+    });
+
+    document.getElementById("add-game-btn").addEventListener("click", async () => {
+      const input = document.getElementById("game-input");
+      if (!input.value.trim() || !window.aetherAPI) return;
+      state.games = await window.aetherAPI.addGameProcess(input.value.trim());
+      input.value = "";
+      renderAll();
+    });
+
+    document.getElementById("save-browsers-btn").addEventListener("click", async () => {
+      if (!window.aetherAPI) return;
+      const browsers = [];
+      if (document.getElementById("browser-chrome").checked) browsers.push("chrome");
+      if (document.getElementById("browser-opera").checked) browsers.push("opera");
+      state.settings = await window.aetherAPI.updateSettings({ browsers });
+      renderAll();
+    });
+
+    document.getElementById("save-settings-btn").addEventListener("click", async () => {
+      if (!window.aetherAPI) return;
+      const pollIntervalSec = Math.max(2, Number(document.getElementById("poll-input").value) || 3);
+      const startWithWindows = document.getElementById("autostart-input").checked;
+      state.settings = await window.aetherAPI.updateSettings({ pollIntervalSec, startWithWindows });
+      document.getElementById("update-msg").textContent = "บันทึกการตั้งค่าเรียบร้อยแล้ว";
+    });
+
+    document.getElementById("check-update-btn").addEventListener("click", async () => {
+      const msg = document.getElementById("update-msg");
+      if (!window.aetherAPI) return;
+      msg.textContent = "กำลังตรวจสอบเวอร์ชันล่าสุดบน GitHub...";
+      const res = await window.aetherAPI.checkForUpdates();
+      msg.textContent = res.message || (res.ok ? "ตรวจสอบเสร็จสิ้น" : "ไม่สามารถตรวจสอบอัปเดตได้");
+    });
+
+    (async () => {
+      if (window.aetherAPI) {
+        const initState = await window.aetherAPI.getState();
+        state = { ...state, ...initState };
+        renderAll();
+
+        window.aetherAPI.onTrackerUpdate((payload) => {
+          state = { ...state, ...payload };
+          renderAll();
+        });
+
+        window.aetherAPI.onUpdateStatus((status) => {
+          const msg = document.getElementById("update-msg");
+          if (status.state === "available") msg.textContent = `พบเวอร์ชันใหม่ v${status.version} กำลังดาวน์โหลด...`;
+          else if (status.state === "up-to-date") msg.textContent = "ใช้งานเวอร์ชันล่าสุดอยู่แล้ว";
+          else if (status.state === "downloaded") msg.textContent = "ดาวน์โหลดเสร็จแล้ว กำลังติดตั้งอัปเดต...";
+        });
+      } else {
+        renderAll();
+      }
+    })();
+  </script>
+</body>
+</html>
