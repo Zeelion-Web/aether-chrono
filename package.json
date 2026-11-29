@@ -26,7 +26,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "<Zeelion>",
+        "owner": "Zeelion-Web",
         "repo": "aether-chrono"
       }
     ]
